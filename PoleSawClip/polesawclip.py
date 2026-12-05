@@ -128,6 +128,17 @@ def run(context):
             raise RuntimeError('Expected one connected printable body.')
         body = component.bRepBodies.item(0)
         body.name = 'PETG twin pole clip'
+        grey = design.appearances.addByCopy(body.appearance, 'PoleSawClip - grey PETG')
+        for property_id in ('opaque_albedo', 'generic_diffuse', 'metal_f0'):
+            color_property = adsk.core.ColorProperty.cast(
+                grey.appearanceProperties.itemById(property_id))
+            if color_property:
+                color_property.value = adsk.core.Color.create(128, 128, 128, 255)
+                break
+        else:
+            raise RuntimeError('Unable to set grey PETG appearance.')
+        body.appearance = grey
+        LOG.info('Applied grey PETG appearance (RGB 128, 128, 128).')
         if not body.isSolid:
             raise RuntimeError('Clip is not a closed solid.')
         bounds = body.boundingBox

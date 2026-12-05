@@ -3,7 +3,8 @@
 - Keep each Fusion project in its own folder.
 - Use one self-contained Python script per project.
 - Do not create Python support files.
-- Write a sidecar .log beside the script when it runs.
+- Write a sidecar .log beside the Python script when it runs in Fusion.
+- Never save log files for OpenSCAD (.scad) runs, renders, or checks, including projects that also contain a Fusion Python script. Keep OpenSCAD output in the console; do not redirect it to a log file.
 - Do not create assets, archive, or exports folders.
 - Keep mockup.png current when artwork changes.
 - Use millimeters for dimensions.

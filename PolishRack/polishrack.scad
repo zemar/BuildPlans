@@ -1,12 +1,8 @@
 /* PolishRack — all dimensions in millimeters.
-   Matches polishrack.py: 5 x 5 bottle recesses, flush side edges,
-   R5 front ledges, open sides/underside, no bottom panel or text frame.
-   Overall bounds including raised text: 188 x 211 x 182 mm.
-   Select part="body" or "text" to export separate color meshes at the
-   same origin; part="all" displays the complete printable object.
-   CLI logging: openscad -o /tmp/polishrack.stl polishrack.scad 2>polishrack.scad.log
+   5 x 5 bottle recesses, flush side edges, R5 front ledges.
+   Open sides/underside, 8 mm back support, no bottom panel or lettering.
+   Overall bounds: 188 x 210 x 182 mm.
 */
-part = "all"; // [all,body,text]
 rows = 5;
 columns = 5;
 step_rise = 40;
@@ -19,13 +15,7 @@ end_margin = 3;
 bottle_floor = 2;
 front_radius = 5;
 shell_wall = 3;
-label = "Naked Nails";
-label_font = "Arial:style=Bold";
-label_height = 12;
-label_raise = 1;
-label_anchor = 0.8;
-// Fusion's rendered bold lettering has this measured height/nominal ratio.
-label_glyph_ratio = 1.0164;
+back_wall = 8; // Back support only; risers retain shell_wall thickness.
 $fn = 96;
 eps = 0.02;
 row_pitch = hole_width + 2*row_margin;
@@ -39,8 +29,8 @@ assert(rows >= 1 && columns >= 1);
 assert(shell_wall > 0 && shell_wall < row_margin);
 assert(front_radius > 0 && front_radius < tread_thickness);
 assert(hole_rim_radius < bottle_floor);
-assert(part == "all" || part == "body" || part == "text");
-echo(bottles=rows*columns, bounds_mm=[width,depth+label_raise,height]);
+assert(back_wall > 0 && back_wall < row_pitch-shell_wall);
+echo(bottles=rows*columns, bounds_mm=[width,depth,height]);
 
 $vpr = [65, 0, 360*$t];
 $vpt = [width/2, depth/2, height/2];
@@ -83,25 +73,8 @@ module open_underside() {
         for (row=[1:rows-1])
             translate([-eps,row*row_pitch+shell_wall,-eps])
                 cube([width+2*eps,
-                      depth-shell_wall-(row*row_pitch+shell_wall),
+                      depth-back_wall-(row*row_pitch+shell_wall),
                       row*step_rise+eps]);
-}
-
-module lettering_2d() {
-    // Resize the actual glyph bounds rather than OpenSCAD's font em box.
-    resize([0,label_height*label_glyph_ratio],auto=true)
-        text(label,size=label_height,font=label_font,
-             halign="center",valign="center",spacing=1);
-}
-
-module lettering(anchor_only=false) {
-    center_z = (1+tread_thickness-front_radius)/2;
-    // Local text X/Y become world X/Z; extrusion points toward -Y.
-    translate([width/2,label_anchor,center_z])
-        rotate([90,0,0])
-            linear_extrude(height=label_anchor+(anchor_only ? eps : label_raise),
-                           convexity=10)
-                lettering_2d();
 }
 
 module rack_body() {
@@ -113,14 +86,10 @@ module rack_body() {
                        (row+0.5)*row_pitch,top(row)])
                 bottle_recess();
         open_underside();
-        lettering(anchor_only=true);
     }
 }
 
 module PolishRack() {
-    if (part == "all" || part == "body")
-        color([247/255,140/255,185/255]) rack_body();
-    if (part == "all" || part == "text")
-        color([20/255,20/255,20/255]) lettering();
+    color([247/255,140/255,185/255]) rack_body();
 }
 PolishRack();
